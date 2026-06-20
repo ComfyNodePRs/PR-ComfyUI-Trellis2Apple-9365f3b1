@@ -6,7 +6,7 @@ This is a separate project from [ComfyUI-TrellisMac](https://github.com/dmvvilel
 
 ## Status
 
-Experimental. The node pack is intentionally separate so it can be tested without changing the working `trellis-mac` wrapper.
+Experimental. Direct MLX generation/export has been smoke-tested with the same Python environment that launches ComfyUI. The ComfyUI workflow still needs GUI validation.
 
 ## Install
 
@@ -41,6 +41,7 @@ ln -s /path/to/ComfyUI-Trellis2Apple /path/to/ComfyUI/custom_nodes/ComfyUI-Trell
 - This backend uses `mlx` and Pedro's MLX adapters.
 - It currently expects local weights at `trellis2-apple/weights/TRELLIS.2-4B`.
 - Pedro's macOS requirements pin `transformers<5`; that may affect other custom nodes in the same ComfyUI Python environment.
+- The example workflow starts with the direct-tested safer settings: `512 - fast`, `300000` decimation target, `1024` texture size.
 - Use GLB for ComfyUI Preview3D.
 
 ## Nodes
