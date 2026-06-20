@@ -23,6 +23,8 @@ def looks_like_trellis2_apple(path: Path) -> bool:
 
 
 def save_trellis2_apple_path(path: str) -> None:
+    if path.strip().lower() in ("", "auto"):
+        return
     CONFIG_FILE.write_text(
         json.dumps({"trellis2_apple_path": os.path.expanduser(path)}, indent=2) + "\n",
         encoding="utf-8",
@@ -93,7 +95,12 @@ def default_weights_path(root: Path) -> str:
 
 def get_pipeline(weights_path: str = "", reload: bool = False):
     root = ensure_paths()
-    weights = weights_path.strip() or default_weights_path(root)
+    weights_value = weights_path.strip()
+    weights = (
+        default_weights_path(root)
+        if weights_value.lower() in ("", "auto")
+        else weights_value
+    )
     key = (str(root), weights)
 
     if reload:

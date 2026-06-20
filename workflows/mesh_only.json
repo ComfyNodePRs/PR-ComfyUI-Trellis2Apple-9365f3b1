@@ -25,7 +25,7 @@
         "Node name for S&R": "MarkdownNote"
       },
       "widgets_values": [
-        "## ComfyUI-Trellis2Apple Setup\n\nThis workflow needs the **ComfyUI-Trellis2Apple** node pack and a working **trellis2-apple** checkout.\n\n### Required repos\n\n- [ComfyUI-Trellis2Apple](https://github.com/dmvvilela/ComfyUI-Trellis2Apple)\n- [trellis2-apple](https://github.com/pedronaugusto/trellis2-apple)\n\n### Gated Hugging Face models\n\nAccept access before first run:\n\n- [facebook/dinov3-vitl16-pretrain-lvd1689m](https://huggingface.co/facebook/dinov3-vitl16-pretrain-lvd1689m)\n- [briaai/RMBG-2.0](https://huggingface.co/briaai/RMBG-2.0)\n\nThen authenticate with:\n\n```bash\nhf auth login\n```\n\n### Install once\n\nRun with the same Python that launches ComfyUI:\n\n```bash\n/path/to/ComfyUI/.venv/bin/python custom_nodes/ComfyUI-Trellis2Apple/install.py \\\n  --trellis2-apple /path/to/trellis2-apple \\\n  --download-weights\n\n/path/to/ComfyUI/.venv/bin/python custom_nodes/ComfyUI-Trellis2Apple/doctor.py\n```\n\n### Defaults\n\n- Starts with the direct-tested safer path: **512 - fast**, 12 steps per stage, guidance **7.5 / 7.5 / 1.0**.\n- Export defaults to **300,000** face decimation target and **1024** texture size.\n- Try **1024_cascade** after the first successful run.\n- Use **glb** for ComfyUI Preview3D.\n\n### Note\n\nThis is experimental and separate from ComfyUI-TrellisMac so both node packs can be installed side by side."
+        "## ComfyUI-Trellis2Apple Setup\n\nThis workflow needs the **ComfyUI-Trellis2Apple** node pack and a working **trellis2-apple** checkout.\n\n### Required repos\n\n- [ComfyUI-Trellis2Apple](https://github.com/dmvvilela/ComfyUI-Trellis2Apple)\n- [trellis2-apple](https://github.com/pedronaugusto/trellis2-apple)\n\n### Gated Hugging Face models\n\nAccept access before first run:\n\n- [facebook/dinov3-vitl16-pretrain-lvd1689m](https://huggingface.co/facebook/dinov3-vitl16-pretrain-lvd1689m)\n- [briaai/RMBG-2.0](https://huggingface.co/briaai/RMBG-2.0)\n\nThen authenticate with:\n\n```bash\nhf auth login\n```\n\n### Install once\n\nRun with the same Python that launches ComfyUI:\n\n```bash\n/path/to/ComfyUI/.venv/bin/python custom_nodes/ComfyUI-Trellis2Apple/install.py \\\n  --trellis2-apple /path/to/trellis2-apple \\\n  --download-weights\n\n/path/to/ComfyUI/.venv/bin/python custom_nodes/ComfyUI-Trellis2Apple/doctor.py\n```\n\n### Defaults\n\n- Loader fields can stay as **auto**.\n- Starts with the direct-tested safer path: **512 - fast**.\n- The simple Generate node uses 12 steps per stage and guidance **7.5 / 7.5 / 1.0** internally.\n- Export defaults to **300,000** face decimation target and **1024** texture size.\n- Try **1024_cascade** after the first successful run.\n- Use **glb** for ComfyUI Preview3D.\n\n### Note\n\nThis is experimental and separate from ComfyUI-TrellisMac so both node packs can be installed side by side."
       ]
     },
     {
@@ -95,9 +95,9 @@
         "Node name for S&R": "Trellis2AppleLoader"
       },
       "widgets_values": [
-        "",
+        "auto",
         false,
-        ""
+        "auto"
       ]
     },
     {
@@ -141,13 +141,7 @@
       },
       "widgets_values": [
         42,
-        "512 - fast",
-        7.5,
-        12,
-        7.5,
-        12,
-        1.0,
-        12
+        "512 - fast"
       ]
     },
     {

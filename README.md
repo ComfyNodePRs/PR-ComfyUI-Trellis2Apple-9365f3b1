@@ -42,6 +42,8 @@ ln -s /path/to/ComfyUI-Trellis2Apple /path/to/ComfyUI/custom_nodes/ComfyUI-Trell
 - It currently expects local weights at `trellis2-apple/weights/TRELLIS.2-4B`.
 - Pedro's macOS requirements pin `transformers<5`; that may affect other custom nodes in the same ComfyUI Python environment.
 - The example workflow starts with the direct-tested safer settings: `512 - fast`, `300000` decimation target, `1024` texture size.
+- Loader fields can stay as `auto`; the node reads `config.json` and uses local weights from the `trellis2-apple` checkout.
+- The standard Generate node only exposes seed and pipeline type. Use the Advanced Generate node if you want sampler guidance/steps.
 - Use GLB for ComfyUI Preview3D.
 
 ## Nodes

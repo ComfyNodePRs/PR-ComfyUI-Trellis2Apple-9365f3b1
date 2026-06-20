@@ -48,14 +48,14 @@ class Trellis2AppleLoader:
             "required": {
                 "weights_path": (
                     "STRING",
-                    {"default": "", "multiline": False},
+                    {"default": "auto", "multiline": False},
                 ),
                 "reload": ("BOOLEAN", {"default": False}),
             },
             "optional": {
                 "trellis2_apple_path": (
                     "STRING",
-                    {"default": "", "multiline": False},
+                    {"default": "auto", "multiline": False},
                 ),
             },
         }
@@ -65,8 +65,8 @@ class Trellis2AppleLoader:
     FUNCTION = "load"
     CATEGORY = CATEGORY
 
-    def load(self, weights_path="", reload=False, trellis2_apple_path=""):
-        if trellis2_apple_path:
+    def load(self, weights_path="auto", reload=False, trellis2_apple_path="auto"):
+        if trellis2_apple_path.strip().lower() not in ("", "auto"):
             _apple.save_trellis2_apple_path(trellis2_apple_path)
         if reload:
             _apple.clear_cache()
@@ -76,8 +76,93 @@ class Trellis2AppleLoader:
 class Trellis2AppleGenerate:
     DESCRIPTION = (
         "Runs image-to-3D generation through the trellis2-apple MLX backend.\n\n"
-        "Defaults mirror Pedro's MLX app: 1024_cascade, 12 steps per stage, "
-        "guidance 7.5/7.5/1.0."
+        "Simple mode uses the direct-tested defaults: 12 steps per stage and "
+        "guidance 7.5/7.5/1.0. Use the Advanced node for manual sampler values."
+    )
+
+    @classmethod
+    def INPUT_TYPES(cls):
+        return {
+            "required": {
+                "pipeline": (TYPE_PIPELINE,),
+                "image": ("IMAGE",),
+                "seed": ("INT", {"default": 42, "min": 0, "max": 2**31 - 1}),
+                "pipeline_type": (PIPELINE_TYPE_CHOICES,),
+            },
+        }
+
+    RETURN_TYPES = (TYPE_MESH,)
+    RETURN_NAMES = ("mesh",)
+    FUNCTION = "generate"
+    CATEGORY = CATEGORY
+
+    def generate(
+        self,
+        pipeline,
+        image,
+        seed,
+        pipeline_type,
+    ):
+        return _generate_with_params(
+            pipeline,
+            image,
+            seed,
+            pipeline_type,
+            ss_guidance=7.5,
+            ss_steps=12,
+            shape_guidance=7.5,
+            shape_steps=12,
+            tex_guidance=1.0,
+            tex_steps=12,
+        )
+
+
+def _generate_with_params(
+    pipeline,
+    image,
+    seed,
+    pipeline_type,
+    ss_guidance,
+    ss_steps,
+    shape_guidance,
+    shape_steps,
+    tex_guidance,
+    tex_steps,
+):
+        pil_img = _tensor_to_pil(image)
+        pipeline_value = PIPELINE_TYPE_MAP[pipeline_type]
+        print(
+            "[Trellis2Apple] generate "
+            f"pipeline_type={pipeline_value!r} seed={seed} "
+            f"steps={ss_steps}/{shape_steps}/{tex_steps}",
+            flush=True,
+        )
+
+        outputs = pipeline.run(
+            pil_img,
+            seed=int(seed),
+            sparse_structure_sampler_params={
+                "steps": int(ss_steps),
+                "guidance_strength": float(ss_guidance),
+            },
+            shape_slat_sampler_params={
+                "steps": int(shape_steps),
+                "guidance_strength": float(shape_guidance),
+            },
+            tex_slat_sampler_params={
+                "steps": int(tex_steps),
+                "guidance_strength": float(tex_guidance),
+            },
+            pipeline_type=pipeline_value,
+        )
+        mesh = outputs[0] if isinstance(outputs, list) else outputs
+        return (mesh,)
+
+
+class Trellis2AppleGenerateAdvanced:
+    DESCRIPTION = (
+        "Advanced sampler controls for the trellis2-apple MLX backend.\n\n"
+        "Use this only when you want to tune guidance/steps manually."
     )
 
     @classmethod
@@ -115,34 +200,18 @@ class Trellis2AppleGenerate:
         tex_guidance,
         tex_steps,
     ):
-        pil_img = _tensor_to_pil(image)
-        pipeline_value = PIPELINE_TYPE_MAP[pipeline_type]
-        print(
-            "[Trellis2Apple] generate "
-            f"pipeline_type={pipeline_value!r} seed={seed} "
-            f"steps={ss_steps}/{shape_steps}/{tex_steps}",
-            flush=True,
+        return _generate_with_params(
+            pipeline,
+            image,
+            seed,
+            pipeline_type,
+            ss_guidance,
+            ss_steps,
+            shape_guidance,
+            shape_steps,
+            tex_guidance,
+            tex_steps,
         )
-
-        outputs = pipeline.run(
-            pil_img,
-            seed=int(seed),
-            sparse_structure_sampler_params={
-                "steps": int(ss_steps),
-                "guidance_strength": float(ss_guidance),
-            },
-            shape_slat_sampler_params={
-                "steps": int(shape_steps),
-                "guidance_strength": float(shape_guidance),
-            },
-            tex_slat_sampler_params={
-                "steps": int(tex_steps),
-                "guidance_strength": float(tex_guidance),
-            },
-            pipeline_type=pipeline_value,
-        )
-        mesh = outputs[0] if isinstance(outputs, list) else outputs
-        return (mesh,)
 
 
 class Trellis2AppleExport:
@@ -161,8 +230,8 @@ class Trellis2AppleExport:
                     "STRING",
                     {"default": "Trellis2Apple/3D", "multiline": False},
                 ),
-                "decimation_target": ("INT", {"default": 1000000, "min": 100000, "max": 2000000, "step": 10000}),
-                "texture_size": (["2048", "1024", "4096", "512"],),
+                "decimation_target": ("INT", {"default": 300000, "min": 100000, "max": 2000000, "step": 10000}),
+                "texture_size": (["1024", "2048", "4096", "512"],),
                 "remesh": ("BOOLEAN", {"default": False}),
             },
         }
@@ -209,11 +278,13 @@ class Trellis2AppleExport:
 NODE_CLASS_MAPPINGS = {
     "Trellis2AppleLoader": Trellis2AppleLoader,
     "Trellis2AppleGenerate": Trellis2AppleGenerate,
+    "Trellis2AppleGenerateAdvanced": Trellis2AppleGenerateAdvanced,
     "Trellis2AppleExport": Trellis2AppleExport,
 }
 
 NODE_DISPLAY_NAME_MAPPINGS = {
     "Trellis2AppleLoader": "Load Trellis2 Apple MLX Pipeline",
     "Trellis2AppleGenerate": "Trellis2 Apple MLX Image to 3D",
+    "Trellis2AppleGenerateAdvanced": "Trellis2 Apple MLX Image to 3D (Advanced)",
     "Trellis2AppleExport": "Export Trellis2 Apple Mesh",
 }
